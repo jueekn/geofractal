@@ -77,3 +77,21 @@ def draw_country_boxes(country_name, grid_size):
     )
     ax.set_axis_off()
     plt.show()
+    
+def compute_fractal_dim(geom):
+    boundary = geom.boundary
+    prepare(boundary)
+    grid_sizes = np.logspace(-0.3, 1, 15)
+    counts = []
+    for gs in grid_sizes:
+        minx, miny, maxx, maxy = geom.bounds
+        xs = np.arange(minx, maxx, gs)
+        ys = np.arange(miny, maxy, gs)
+        xx, yy = np.meshgrid(xs, ys)
+        xx, yy = xx.ravel(), yy.ravel()
+        cells = shapely.box(xx, yy, xx + gs, yy + gs)
+        counts.append(shapely.intersects(boundary, cells).sum())
+    counts = np.array(counts, dtype=float)
+    valid = counts > 0
+    D = np.polyfit(np.log(1 / grid_sizes[valid]), np.log(counts[valid]), 1)[0]
+    return D
